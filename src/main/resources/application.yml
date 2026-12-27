@@ -1,0 +1,35 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: logistics-marketplace
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:logistics_db}
+    username: ${DB_USER:logistics}
+    password: ${DB_PASSWORD:logistics_secret}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-to-a-very-long-256-bit-secret-key-for-production-use}
+    access-expiration-ms: 86400000
+    refresh-expiration-ms: 2592000000
+  marketplace:
+    default-search-radius-km: 50
+    visibility-policy: ALL_REGISTERED
