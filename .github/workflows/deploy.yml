@@ -22,13 +22,13 @@ jobs:
       - name: Build JAR with Maven
         run: mvn clean package -DskipTests -B
 
-      - name: Deploy to VPS via SSH
+      - name: Deploy JAR to VPS via SCP
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
-          source: "target/*.jar,Dockerfile,src/main/resources/application.yml"
+          source: "target/logistics-marketplace-backend-1.0.0.jar"
           target: "/opt/roadmitra-backend"
 
       - name: Restart RoadMitra service on VPS
@@ -38,6 +38,5 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           script: |
-            cd /opt/roadmitra-backend
-            pm2 restart roadmitra-backend || pm2 start "java -Xms256m -Xmx512m -jar /opt/roadmitra-backend/target/logistics-marketplace-backend-1.0.0.jar" --name roadmitra-backend
+            pm2 restart roadmitra-backend || pm2 start /opt/roadmitra-backend/start.sh --name roadmitra-backend --interpreter bash
             pm2 save
